@@ -10,8 +10,8 @@ If you are joining an existing project, start by cloning the repository to your 
 
 ```bash
 # Clone the repository
-git clone https://github.com/<username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/Sandral73/FOCS-Project.git
+cd FOCS-Project
 
 # Set up and activate the Python virtual environment
 python3 -m venv .venv
