@@ -1,10 +1,10 @@
 def maximum_traffic(values):
 
-    #* All integers are positive so it is a placeholder
-
     if len(values) == 0:
 
-        return 
+        return ValueError
+    
+    #* All integers are positive so it is a placeholder
 
     maximum_value = -1
 
@@ -17,6 +17,10 @@ def maximum_traffic(values):
     return maximum_value
 
 def minimum_traffic(values):
+
+    if len(values) == 0:
+
+        return ValueError
 
     minimum_value = values[0]
 
@@ -40,6 +44,10 @@ def total_vehicles(values):
 
 def average_traffic(values):
 
+    if len(values) == 0:
+
+        return ValueError
+
     total = total_vehicles(values)
 
     return total / len(values)
@@ -54,4 +62,4 @@ def count_high_traffic(values, threshold):
 
             values_above_threshold.append(value)
 
-    return (maximum_traffic(values_above_threshold), minimum_traffic(values_above_threshold), average_traffic(values_above_threshold), average_traffic(values_above_threshold))
+    return len(values_above_threshold)
