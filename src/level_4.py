@@ -1,16 +1,6 @@
 import matplotlib.pyplot as plt
 from level_1 import maximum_traffic as maximum
-from level_2 import analyze_road
-
-VALID_ROADS = ("R1", "R2", "R3")
-
-thresholds = {
-    "R1": 150,
-    "R2": 300,
-    "R3": 70
-}
-
-#* Thresholds obtained from Section 3.2 of the explainatory file
+from level_2 import analyze_road, VALID_ROADS, THRESHOLDS
 
 def plot_daily_traffic(records, road_id, date, filename="./daily_traffic.png"):
 
@@ -36,7 +26,7 @@ def plot_daily_traffic(records, road_id, date, filename="./daily_traffic.png"):
 
     plt.figure()
 
-    top = maximum([maximum(xy.values()), thresholds[road_id]])
+    top = maximum([maximum(xy.values()), THRESHOLDS[road_id]])
 
     plt.ylim(0, top * 1.1)
     plt.xlim(-1, 24)
@@ -46,8 +36,8 @@ def plot_daily_traffic(records, road_id, date, filename="./daily_traffic.png"):
 
     plt.title(f"Hourly traffic on {road_id}, {date}")
 
-    plt.plot(list(xy.keys()), list(xy.values()), marker="o", lw=3, ms=7.5, label=f"Vehicles per hour")
-    plt.axhline(thresholds[road_id], color="grey", linestyle="--", label=f"{road_id} threshold")
+    plt.plot(list(xy.keys()), list(xy.values()), marker="o", lw=3, ms=7.5, label="Vehicles per hour")
+    plt.axhline(THRESHOLDS[road_id], color="grey", linestyle="--", label=f"{road_id} threshold")
 
     plt.legend()
 
