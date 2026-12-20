@@ -2,7 +2,7 @@ def maximum_traffic(values):
 
     if len(values) == 0:
 
-        return ValueError
+        raise ValueError
     
     #* All integers are positive so it is a placeholder
 
