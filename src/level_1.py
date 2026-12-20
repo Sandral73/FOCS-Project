@@ -1,11 +1,38 @@
-def maximum_traffic(values):
+def total_vehicles(values: list[int]) -> int:
+    """Computes the total traffic value among different observations
+
+    Args:
+        values: List of non-negative integers
+
+    Returns:
+        The sum of all elements of the array (integer)
+    """
+
+    total = 0
+
+    for value in values:
+        total += value
+
+    return total
+
+
+def maximum_traffic(values: list[int]) -> int:
+    """Computes the maximum traffic value among different observations
+
+    Args:
+        values: List of non-negative integers
+
+    Returns:
+        The maximum element of the list (integer)
+
+    Raises:
+        ValueError if the list is empty
+    """
 
     if len(values) == 0:
-        return ValueError
+        raise ValueError("Cannot compute the maximum of an empty list")
 
-    # * All integers are positive so it is a placeholder
-
-    maximum_value = -1
+    maximum_value = values[0]
 
     for value in values:
         if value > maximum_value:
@@ -14,10 +41,21 @@ def maximum_traffic(values):
     return maximum_value
 
 
-def minimum_traffic(values):
+def minimum_traffic(values: list[int]) -> int:
+    """Computes the maximum traffic value among different observations
+
+    Args:
+        values: List of non-negative integers
+
+    Returns:
+        The minimum element of the list (integer)
+
+    Raises:
+        ValueError if the list is empty
+    """
 
     if len(values) == 0:
-        return ValueError
+        raise ValueError("Cannot compute the minimum of an empty list")
 
     minimum_value = values[0]
 
@@ -28,27 +66,37 @@ def minimum_traffic(values):
     return minimum_value
 
 
-def total_vehicles(values):
+def average_traffic(values: list[int]) -> float:
+    """Computes the average traffic among different observations
 
-    total = 0
+    Args:
+        values: List of non-negative integers
 
-    for value in values:
-        total += value
+    Returns:
+        The average of the values (float)
 
-    return total
-
-
-def average_traffic(values):
+    Raises:
+        ValueError if the list is empty
+    """
 
     if len(values) == 0:
-        return ValueError
+        raise ValueError("Cannot compute the minimum of an empty list")
 
-    total = total_vehicles(values)
+    average = total_vehicles(values) / len(values)
 
-    return total / len(values)
+    return average
 
 
-def count_high_traffic(values, threshold):
+def count_high_traffic(values: list[int], threshold: int) -> int:
+    """Computes the number of traffic values exceeding a given threshold
+
+    Args:
+        values: List of non-negative integers
+        threshold: The high traffic threshold (integer)
+
+    Returns:
+        The count of traffic values exceeding the threshold
+    """
 
     values_above_threshold = []
 
