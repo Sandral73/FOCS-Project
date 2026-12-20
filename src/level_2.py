@@ -8,7 +8,6 @@ VALID_ROADS = ("R1", "R2", "R3")
 # Thresholds obtained from Section 3.2 of the explainatory file
 THRESHOLDS = {"R1": 150, "R2": 300, "R3": 70}
 
-
 def check_date_format(date: str) -> bool:
 
     try:
@@ -168,7 +167,7 @@ def print_summary_table(records):
             f"{road:<6}"
             f"{stats['observation_count']:>14}"
             f"{stats['total']:>8}"
-            f"{format_value(stats['average']):>13}"
+            f"{format_value(stats['average'], 2):>13}"
             f"{format_value(stats['minimum']):>13}"
             f"{format_value(stats['maximum']):>13}"
         )

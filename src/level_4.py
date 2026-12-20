@@ -20,7 +20,7 @@ def plot_daily_traffic(records, road_id, date, filename="./daily_traffic.png"):
 
     if not f:
 
-        print("The selection contains no record.")
+        print("Daily traffic: the selection contains no record.")
 
         return False
 
@@ -61,7 +61,7 @@ def plot_road_comparison(records, filename="./road_comparison.png"):
 
     if len(xy) == 0:
     
-        print("The selection contains no record.")
+        print("Road comparison: the selection contains no record.")
 
         return False
 
@@ -92,7 +92,7 @@ def plot_traffic_distribution(records, road_id, filename="./traffic_distribution
 
     if len(vehicles) == 0:
     
-        print("The selection contains no record.")
+        print("Traffic distribution: the selection contains no record.")
 
         return False
 

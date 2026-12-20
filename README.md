@@ -1,5 +1,7 @@
 RANDOM TRAFFIC GENERATOR MULTIPLIERS
 
+Period multipliers:
+
 | Hours       | Period       | Multiplier |
 |-------------|--------------|------------|
 | 00:00–05:59 | Low          | 0.25       |
@@ -9,3 +11,8 @@ RANDOM TRAFFIC GENERATOR MULTIPLIERS
 | 20:00–23:59 | Low          | 0.25       |
 
 Count = random integer in [75, 125] × road multiplier (R1 1, R2 2, R3 0.5) × period multiplier, rounded.
+
+ATTEMPTED CHALLENGES:
+
+• Challenge D (/src/challenge_d.py)
+• Challenge E (/src/challenge_e.py)
