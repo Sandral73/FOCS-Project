@@ -14,5 +14,6 @@ Count = random integer in [75, 125] × road multiplier (R1 1, R2 2, R3 0.5) × p
 
 ATTEMPTED CHALLENGES:
 
+• Challenge B (/src/challenge_b.py)
 • Challenge D (/src/challenge_d.py)
 • Challenge E (/src/challenge_e.py)
