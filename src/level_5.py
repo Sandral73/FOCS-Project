@@ -4,8 +4,8 @@ import csv
 import json
 import os
 from level_2 import load_traffic_data, check_date_format, print_summary_table, analyze_road, THRESHOLDS, VALID_ROADS
+from level_3 import detect_high_traffic, get_peak_hours
 from level_4 import plot_daily_traffic, plot_road_comparison, plot_traffic_distribution
-from level_3 import detect_high_traffic
 
 os.makedirs("data", exist_ok=True)
 
@@ -232,25 +232,27 @@ def main():
 
                     if not filename.endswith(".json"):
 
-                        filename=PREDEFINED_REPORT_PATH
+                        filename = PREDEFINED_REPORT_PATH
 
                     high_traffic_detection = detect_high_traffic(records, THRESHOLDS)
+                    peak_hours = get_peak_hours(records)
                     results = {}
 
                     for road in VALID_ROADS:
 
                         results[road] = {
                             "high_traffic_count": high_traffic_detection[road]["high_traffic_count"],
-                            "high_traffic_percentage": high_traffic_detection[road]["high_traffic_percentage"]
+                            "high_traffic_percentage": high_traffic_detection[road]["high_traffic_percentage"],
+                            "peak_hour": peak_hours[road]["peak_hour"]
                         }
 
                         road_analysis = analyze_road(records, road)
 
-                        for statistic, value  in road_analysis.items():
+                        for statistic, value in road_analysis.items():
 
                             results[road][statistic] = value
 
-                    #! ADD PEAK HOUR (Level 3.3)
+                    
 
                     if export_report(results, filename):
 
