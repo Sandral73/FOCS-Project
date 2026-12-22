@@ -15,12 +15,12 @@ def detect_high_traffic(records, thresholds):
             "max_date": None,
             "max_hour": None,
         }
-        for road_id in lv2.VALID_ROADS
+        for road_id in lv2.ROADS
     }
 
     # TODO: check if this literal is approved for the exam
     analysis_output = {
-        road_id: lv2.analyze_road(records, road_id) for road_id in lv2.VALID_ROADS
+        road_id: lv2.analyze_road(records, road_id) for road_id in lv2.ROADS
     }
 
     for record in records:
@@ -40,7 +40,7 @@ def detect_high_traffic(records, thresholds):
                 oat[road_id]["max_date"] = record["date"]
                 oat[road_id]["max_hour"] = record["hour"]
 
-    for road_id in lv2.VALID_ROADS:
+    for road_id in lv2.ROADS:
         observation_count = analysis_output[road_id]["observation_count"]
 
         if observation_count > 0:  # Prevents division by 0
