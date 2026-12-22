@@ -2,8 +2,12 @@ import random as rd
 import datetime as dt
 import csv
 import json
-from level_2 import load_traffic_data, check_date_format, VALID_ROADS, print_summary_table
+import os
+from level_2 import load_traffic_data, check_date_format, print_summary_table, analyze_road, THRESHOLDS, VALID_ROADS
+from level_3 import detect_high_traffic, get_peak_hours
 from level_4 import plot_daily_traffic, plot_road_comparison, plot_traffic_distribution
+
+os.makedirs("data", exist_ok=True)
 
 HOUR_MULTIPLIERS = [.25, 1, 1.75]
 ROAD_MULTIPLIERS = {
@@ -13,13 +17,14 @@ ROAD_MULTIPLIERS = {
 }
 
 PREDEFINED_REPORT_PATH = "./report.json"
+PREDEFINED_GENERATED_DATA_PATH = "./data/generated_data.csv"
 
 def generate_traffic(road_id, start_date, days, seed):
 
     rng = rd.Random(seed)
     records = []
 
-    date = dt.date.fromisoformat()
+    date = dt.date.fromisoformat(start_date)
 
     for day in range(0, days):
 
@@ -47,23 +52,43 @@ def generate_traffic(road_id, start_date, days, seed):
                 "vehicles": vehicles_count
             })
 
-        date = start_date + dt.timedelta(days=day + 1)
+        date = date + dt.timedelta(days=1)
 
     return records
 
-def write_to_csv_file(records, filename="./data/generated_data.csv"):
+def write_to_csv_file(records, filename=PREDEFINED_GENERATED_DATA_PATH):
 
-    with open(filename, mode="w", newline="") as f:
+    try:
 
-        writer = csv.DictWriter(f, fieldnames=["date", "hour", "road_id", "vehicles"])
-        writer.writeheader()
-        writer.writerows(records)
+        with open(filename, mode="w", newline="") as f:
+
+            writer = csv.DictWriter(f, fieldnames=["date", "hour", "road_id", "vehicles"])
+            writer.writeheader()
+            writer.writerows(records)
+
+    except OSError:
+
+        print(f"Error: could not write the data onto '{filename}'.")
+
+        return False
+
+    return True
 
 def export_report(results, filename=PREDEFINED_REPORT_PATH):
 
-    with open(filename, mode = "w") as f:
+    try:
 
-        json.dump(results, f, indent=4)
+        with open(filename, mode = "w") as f:
+
+            json.dump(results, f, indent=4)
+
+    except OSError:
+
+        print(f"Error: could not write the report onto '{filename}'.")
+
+        return False
+
+    return True
 
 def print_menu():
 
@@ -91,9 +116,18 @@ def main():
         if selection == "1":
 
             filename = input("CSV file path: ").strip()
-            records, rejected_count = load_traffic_data(filename)
 
-            print(f"File loaded, with {rejected_count} rejected rows")
+            try:
+
+                records, rejected_count = load_traffic_data(filename)
+                print(f"Loaded {len(records)} records, {rejected_count} rows rejected.")
+
+            except OSError:
+
+                print(f"Error: the file '{filename}' could not be opened.")
+            except ValueError as error:
+
+                print(f"Error: invalid file ({error}).")
 
         elif selection == "5":
 
@@ -121,58 +155,116 @@ def main():
 
             else:
 
-                synthetic_data = generate_traffic(road_id, start_date, days, seed)
+                synthetic_data = generate_traffic(road_id, start_date, int(days), int(seed))
 
-                if filename.endswith(".csv"):
+                if not filename.endswith(".csv"):
 
-                    write_to_csv_file(synthetic_data, filename)
+                    filename = PREDEFINED_GENERATED_DATA_PATH
 
-                else:
+                if write_to_csv_file(synthetic_data, filename):
 
-                    write_to_csv_file(synthetic_data)
+                    print(f"Generated {len(synthetic_data)} records in {filename}")
 
         elif selection == "7":
 
             print("Goodbye!")
 
-        elif records is not None:
+        elif selection in ("2", "3", "4", "6"):
+        
+            if records is not None:
 
-            if selection == "2":
+                if selection == "2":
 
-                print_summary_table(records)
+                    print_summary_table(records)
 
-            elif selection == "3":
+                elif selection == "3":
 
-                pass
+                    results = detect_high_traffic(records, THRESHOLDS)
 
-            elif selection == "4":
+                    print(f"{'Road':<6}{'High hours':>12}{'Percentage':>13}{'Max at':>18}")
 
-                road_id = input("Road (R1, R2, R3): ").strip()
-                date = input("Date for the daily plot (YYYY-MM-DD): ").strip()
+                    for road in VALID_ROADS:
 
-                if road_id not in VALID_ROADS:
+                        entry = results[road]
 
-                    print("Invalid road ID.")
+                        if entry["high_traffic_percentage"] is None:
 
-                elif not check_date_format(date):
+                            percentage = "unavailable"
+                            max_at = "unavailable"
 
-                    print("Invalid date, use YYYY-MM-DD.")
+                        else:
 
+                            percentage = f"{entry['high_traffic_percentage']:.2f}%"
+                            max_at = f"{entry['max_date']} {entry['max_hour']:02d}:00"
+
+                        print(f"{road:<6}{entry['high_traffic_count']:>12}{percentage:>13}{max_at:>18}")
+
+                elif selection == "4":
+
+                    road_id = input("Road (R1, R2, R3): ").strip()
+                    date = input("Date for the daily plot (YYYY-MM-DD): ").strip()
+
+                    if road_id not in VALID_ROADS:
+
+                        print("Invalid road ID.")
+
+                    elif not check_date_format(date):
+
+                        print("Invalid date, use YYYY-MM-DD.")
+
+                    else:
+
+                        distribution_filename = plot_traffic_distribution(records, road_id)
+                        comparison_filename = plot_road_comparison(records)
+                        traffic_filename = plot_daily_traffic(records, road_id, date)
+
+                        for label, saved in (("Daily traffic", traffic_filename),
+                                        ("Road comparison", comparison_filename),
+                                        ("Traffic distribution", distribution_filename)):
+                            
+                            if saved:
+
+                                print(f"{label} saved on: {saved}")
+                        
                 else:
 
-                    print(f"Traffic distribution saved on: {plot_traffic_distribution(records, road_id)}\nRoad comparison saved on: {plot_road_comparison(records)}\nDaily traffic saved on: {plot_daily_traffic(records, road_id)}")
+                    filename = input("JSON file path to save the report onto: ").strip()
 
-            elif selection == "6":
+                    if not filename.endswith(".json"):
 
-                filename = input("JSON file path to save the report onto: ").strip()
+                        filename = PREDEFINED_REPORT_PATH
 
-                if not filename.endswith(".json"):
+                    high_traffic_detection = detect_high_traffic(records, THRESHOLDS)
+                    peak_hours = get_peak_hours(records)
+                    results = {}
 
-                    filename=PREDEFINED_REPORT_PATH
+                    for road in VALID_ROADS:
 
-                export_report(records, filename)
+                        results[road] = {
+                            "high_traffic_count": high_traffic_detection[road]["high_traffic_count"],
+                            "high_traffic_percentage": high_traffic_detection[road]["high_traffic_percentage"],
+                            "peak_hour": peak_hours[road]["peak_hour"]
+                        }
 
-                print(f"Report saved to {filename}")
+                        road_analysis = analyze_road(records, road)
+
+                        for statistic, value in road_analysis.items():
+
+                            results[road][statistic] = value
+
+                    
+
+                    if export_report(results, filename):
+
+                        print(f"Report saved to {filename}")
+
+            else:
+
+                print("No records have been loaded! Load some records before calling this action.")
+
+        else:
+
+            print("Invalid selection!")
 
 if __name__ == "__main__":
 
