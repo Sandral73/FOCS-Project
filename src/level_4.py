@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 
 from level_1 import maximum_traffic as maximum
-from level_2 import HT_THRESHOLDS, VALID_ROADS, analyze_road
+from level_2 import HT_THRESHOLDS, ROADS, analyze_road
 
 
 def plot_daily_traffic(records, road_id, date, filename="./daily_traffic.png"):
@@ -62,7 +62,7 @@ def plot_road_comparison(records, filename="./road_comparison.png"):
 
     xy = {}
 
-    for road in VALID_ROADS:
+    for road in ROADS:
         average = analyze_road(records, road)["average"]
 
         if average is not None:

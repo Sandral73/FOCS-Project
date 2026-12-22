@@ -6,9 +6,9 @@ import random as rd
 
 from level_2 import (
     HT_THRESHOLDS,
-    VALID_ROADS,
+    ROADS,
     analyze_road,
-    check_date_format,
+    check_valid_date,
     load_traffic_data,
     print_summary_table,
 )
@@ -139,10 +139,10 @@ def main():
             seed = input("Seed (integer): ").strip()
             filename = input("CSV file path to save the synthetic data onto: ").strip()
 
-            if road_id not in VALID_ROADS:
+            if road_id not in ROADS:
                 print("Invalid road ID.")
 
-            elif not check_date_format(start_date):
+            elif not check_valid_date(start_date):
                 print("Invalid date, use YYYY-MM-DD.")
 
             elif not days.isdigit() or int(days) == 0:
@@ -177,7 +177,7 @@ def main():
                         f"{'Road':<6}{'High hours':>12}{'Percentage':>13}{'Max at':>18}"
                     )
 
-                    for road in VALID_ROADS:
+                    for road in ROADS:
                         entry = results[road]
 
                         if entry["high_traffic_percentage"] is None:
@@ -196,10 +196,10 @@ def main():
                     road_id = input("Road (R1, R2, R3): ").strip()
                     date = input("Date for the daily plot (YYYY-MM-DD): ").strip()
 
-                    if road_id not in VALID_ROADS:
+                    if road_id not in ROADS:
                         print("Invalid road ID.")
 
-                    elif not check_date_format(date):
+                    elif not check_valid_date(date):
                         print("Invalid date, use YYYY-MM-DD.")
 
                     else:
@@ -227,7 +227,7 @@ def main():
                     peak_hours = get_peak_hours(records)
                     results = {}
 
-                    for road in VALID_ROADS:
+                    for road in ROADS:
                         results[road] = {
                             "high_traffic_count": high_traffic_detection[road][
                                 "high_traffic_count"

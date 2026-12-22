@@ -1,7 +1,7 @@
 import datetime as dt
 
 from level_1 import average_traffic as average
-from level_2 import VALID_ROADS, check_date_format
+from level_2 import ROADS, check_valid_date
 
 
 def evaluate_forecasts(records, lookback_days):
@@ -43,13 +43,13 @@ def forecast_traffic(records, road_id, target_date, hour, lookback_days):
     if type(hour) is not int or not 0 <= hour <= 23:
         raise ValueError("Invalid hour")
 
-    if not check_date_format(target_date):
+    if not check_valid_date(target_date):
         raise ValueError("Invalid date format")
 
     if type(lookback_days) is not int or not lookback_days > 0:
         raise ValueError("Invalid loockback days value")
 
-    if road_id not in VALID_ROADS:
+    if road_id not in ROADS:
         raise ValueError("Invalid road ID")
 
     date = dt.date.fromisoformat(target_date)
