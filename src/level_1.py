@@ -80,7 +80,7 @@ def average_traffic(values: list[int]) -> float:
     """
 
     if len(values) == 0:
-        raise ValueError("Cannot compute the minimum of an empty list")
+        raise ValueError("Cannot compute the average of an empty list")
 
     average = total_vehicles(values) / len(values)
 
