@@ -1,15 +1,22 @@
 import csv
 from datetime import datetime
 
-import level_1 as lv1
+VALID_ROADS = {"R1", "R2", "R3"}
 
-VALID_ROADS = ("R1", "R2", "R3")
-
-# Thresholds obtained from Section 3.2 of the explainatory file
-THRESHOLDS = {"R1": 150, "R2": 300, "R3": 70}
+# High traffic thresholds obtained from Section 3.2 of the explainatory file
+HT_THRESHOLDS = {"R1": 150, "R2": 300, "R3": 70}
 
 
 def check_date_format(date: str) -> bool:
+    """Checks if a date strictly follows the YYYY-MM-DD format.
+    Thus, YYYY-M-D is not accepted.
+
+    Args:
+        values: The date in the YYYY-MM-DD format (string)
+
+    Returns:
+        True if it meets the criteria, False if it doesn't
+    """
 
     try:
         parsed_date = datetime.strptime(date, "%Y-%m-%d")
@@ -39,10 +46,10 @@ def load_traffic_data(filename):
         raise ValueError("Empty file: missing header")
 
     fields_name = rows[0]
-
     rows.pop(0)
+    required_columns = ("date", "hour", "road_id", "vehicles")
 
-    for col in ("date", "hour", "road_id", "vehicles"):
+    for col in required_columns:
         if fields_name.count(col) != 1:
             raise ValueError(f"Invalid header: '{col}' must appear exactly once")
 
@@ -168,7 +175,11 @@ def print_summary_table(records):
             f"{road:<6}"
             f"{stats['observation_count']:>14}"
             f"{stats['total']:>8}"
-            f"{format_value(stats['average']):>13}"
+            f"{format_value(stats['average'], 2):>13}"
             f"{format_value(stats['minimum']):>13}"
             f"{format_value(stats['maximum']):>13}"
         )
+
+
+if __name__ == "__main__":
+    load_traffic_data("../data/traffic_validation_mixed.csv")
